@@ -1,214 +1,1018 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Safety Tag — ระบบป้ายฉุกเฉินและแจ้งของหาย (Real-time)</title>
-    <!-- Google Font: Prompt for clean Thai typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- QRCode.js CDN for real scannable QR Codes -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Prompt', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Prompt', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        @keyframes softPulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.94; transform: scale(0.995); }
-        }
-        .animate-soft-pulse {
-            animation: softPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Safety Tag - บัตรข้อมูลฉุกเฉิน NFC</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --danger: #dc2626;
+      --danger-dark: #991b1b;
+      --danger-bg: #fef2f2;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #d97706;
+      --dark: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    /* Header Manager */
+    .hero-card {
+      background: var(--dark);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .hero-sub {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin: 4px 0 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sm {
+      padding: 9px 13px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-amber {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-line {
+      background: #06c755;
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #1e293b;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 380px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Saved Tag Item */
+    .tag-item {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+
+    .tag-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tag-badge {
+      background: #fee2e2;
+      color: var(--danger-dark);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .byte-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .byte-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .byte-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tag-btn-sub {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Emergency Mode */
+    .em-banner {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25);
+    }
+
+    .em-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .em-pill {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .em-profile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .em-name {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .blood-box {
+      background: #ffffff;
+      color: var(--danger);
+      border-radius: 14px;
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 78px;
+      flex-shrink: 0;
+    }
+
+    .blood-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+      display: block;
+    }
+
+    .blood-val {
+      font-size: 1.65rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .med-box {
+      background: var(--danger-bg);
+      border: 2px solid #fca5a5;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .med-title {
+      color: var(--danger-dark);
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .med-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #7f1d1d;
+      margin: 0;
+    }
+
+    .call-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--success);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+    }
+
+    .call-btn-secondary {
+      background: var(--primary);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2);
+    }
+
+    .call-btn-1669 {
+      background: var(--danger);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    }
+
+    .call-info-title {
+      font-size: 0.85rem;
+      opacity: 0.92;
+      display: block;
+    }
+
+    .call-info-num {
+      font-size: 1.2rem;
+      font-weight: 900;
+      display: block;
+    }
+
+    .gps-result {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.88rem;
+    }
+
+    .gps-share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
-<body class="bg-slate-200 text-slate-800 antialiased min-h-screen flex justify-center">
+<body>
 
-    <!-- Mobile-First App Shell -->
-    <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden">
-
-        <!-- Sticky Top Navigation & Mode Switcher -->
-        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 pt-3 pb-3">
-            <div class="flex items-center justify-between mb-2.5">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
-                        <i data-lucide="shield-check" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-sm font-bold text-slate-900 leading-tight">Safety Tag</h1>
-                        <p class="text-[11px] text-slate-500 leading-tight flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-                            Cloud Real-time
-                        </p>
-                    </div>
-                </div>
-                <div id="header-user-status" class="flex items-center gap-1.5">
-                    <!-- Rendered dynamically -->
-                </div>
-            </div>
-
-            <!-- View Switcher Tabs -->
-            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
-                <button id="tab-dashboard" onclick="window.app.switchView('dashboard')" class="relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-white text-blue-600 shadow-sm">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                    <span>หลังบ้านเจ้าของ</span>
-                    <span id="unread-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm ring-2 ring-white">
-                        0
-                    </span>
-                </button>
-                <button id="tab-scan" onclick="window.app.switchView('scan')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    <i data-lucide="qr-code" class="w-4 h-4"></i>
-                    <span>หน้าสแกนสาธารณะ</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Main Content Container -->
-        <main id="app-content" class="flex-1 p-4 pb-12 space-y-4">
-            <!-- Loading State -->
-            <div class="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
-                <i data-lucide="loader-2" class="w-8 h-8 animate-spin text-blue-600"></i>
-                <p class="text-xs font-medium">กำลังเชื่อมต่อฐานข้อมูล Safety Tag...</p>
-            </div>
-        </main>
-
-        <!-- Toast Notification Container -->
-        <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
-
-        <!-- Custom Modal Backdrop & Container (Replaces alert/confirm) -->
-        <div id="modal-backdrop" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
-            <div id="modal-content" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-                <!-- Dynamic Modal Content -->
-            </div>
+  <div class="container">
+    <!-- ==================== EMERGENCY VIEW ==================== -->
+    <div id="emergencyView" class="hidden">
+      <div class="em-banner">
+        <div class="em-top-row">
+          <span class="em-pill">บัตรฉุกเฉิน • SAFETY TAG</span>
+          <span class="em-pill" id="emTagId">TAG-01</span>
         </div>
+        <div class="em-profile">
+          <div>
+            <h1 class="em-name" id="emName">-</h1>
+          </div>
+          <div class="blood-box">
+            <span class="blood-label">กรุ๊ปเลือด</span>
+            <span class="blood-val" id="emBlood">-</span>
+          </div>
+        </div>
+      </div>
 
+      <div class="med-box">
+        <p class="med-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          โรคประจำตัว / ประวัติแพ้ยา
+        </p>
+        <p class="med-text" id="emMed">ไม่มีข้อมูล</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">โทรติดต่อฉุกเฉินทันที</h2>
+
+        <a id="emCall1" href="#" class="call-btn">
+          <div>
+            <span class="call-info-title" id="emContact1Label">ผู้ติดต่อฉุกเฉิน 1</span>
+            <span class="call-info-num" id="emPhone1Text">-</span>
+          </div>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
+
+        <a id="emCall2" href="#" class="call-btn call-btn-secondary hidden">
+          <div>
+            <span class="call-info-title" id="emContact2Label">ผู้ติดต่อฉุกเฉิน 2</span>
+            <span class="call-info-num" id="emPhone2Text">-</span>
+          </div>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
+
+        <a href="tel:1669" class="call-btn call-btn-1669">
+          <div>
+            <span class="call-info-title">เจ็บป่วยฉุกเฉิน / รถพยาบาล</span>
+            <span class="call-info-num">โทร 1669</span>
+          </div>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">ส่งพิกัดจุดเกิดเหตุให้ญาติ</h2>
+        <button type="button" class="btn btn-primary btn-block" id="btnGetGps" onclick="getLocation()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ดึงพิกัด GPS ปัจจุบัน
+        </button>
+
+        <div id="gpsBox" class="gps-result hidden">
+          <div id="gpsText" style="word-break: break-word; font-weight: 600;"></div>
+          <div class="gps-share-grid">
+            <a id="btnShareLine" href="#" target="_blank" class="btn btn-line btn-sm">ส่งเข้า LINE</a>
+            <a id="btnShareSms" href="#" class="btn btn-outline btn-sm">ส่งข้อความ SMS</a>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="copyGpsText()">คัดลอกข้อความและลิงก์แผนที่</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:18px;">
+        <button type="button" class="btn btn-outline btn-block" onclick="openPinModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          แก้ไขข้อมูล (สำหรับเจ้าของ)
+        </button>
+        <button type="button" class="btn btn-ghost-light btn-sm" style="color:#475569;" onclick="goManager()">
+          ไปหน้าจัดการ / สร้าง Safety Tag ใหม่
+        </button>
+      </div>
     </div>
 
-    <!-- Firebase & Application Module Script -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            signInAnonymously,
-            signInWithCustomToken,
-            createUserWithEmailAndPassword,
-            signInWithEmailAndPassword,
-            signOut,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            addDoc,
-            updateDoc,
-            deleteDoc,
-            onSnapshot,
-            collection
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- ==================== MANAGER VIEW ==================== -->
+    <div id="managerView">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          </div>
+          <div>
+            <h1 class="hero-title">Safety Tag Manager</h1>
+            <p class="hero-sub">สร้างลิงก์บัตรฉุกเฉินฝังข้อมูลสำหรับพวงกุญแจ NFC</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-amber btn-sm" onclick="loadDemo()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            โหลดข้อมูลตัวอย่าง
+          </button>
+          <button type="button" class="btn btn-ghost-light btn-sm" onclick="toggleImportBox()">
+            นำเข้าจากลิงก์เดิม
+          </button>
+        </div>
+      </div>
 
-        // ==========================================
-        // 1. FIREBASE INITIALIZATION
-        // ==========================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+      <!-- Import existing URL box -->
+      <div id="importBox" class="card hidden">
+        <h2 class="card-title">นำเข้าข้อมูลจากลิงก์ NFC เดิม</h2>
+        <div class="form-group">
+          <label>วางลิงก์ Safety Tag เดิมที่ต้องการแก้ไข</label>
+          <input type="text" id="importUrlInput" placeholder="https://.../?d=..." />
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="importFromUrl()">ดึงข้อมูลมาแก้ไข</button>
+      </div>
 
-        const firebaseApp = initializeApp(firebaseConfig);
-        const auth = getAuth(firebaseApp);
-        const db = getFirestore(firebaseApp);
+      <!-- Form -->
+      <div class="card">
+        <h2 class="card-title" id="formHeaderTitle">สร้าง / บันทึก Safety Tag</h2>
+        <form id="tagForm" onsubmit="saveTag(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>รหัส Tag <span class="req">*</span></label>
+              <input type="text" id="fId" placeholder="เช่น TAG-01" required />
+            </div>
+            <div class="form-group">
+              <label>กรุ๊ปเลือด <span class="req">*</span></label>
+              <select id="fBlood" required>
+                <option value="O+">O+ (โอ บวก)</option>
+                <option value="O-">O- (โอ ลบ)</option>
+                <option value="A+">A+ (เอ บวก)</option>
+                <option value="A-">A- (เอ ลบ)</option>
+                <option value="B+">B+ (บี บวก)</option>
+                <option value="B-">B- (บี ลบ)</option>
+                <option value="AB+">AB+ (เอบี บวก)</option>
+                <option value="AB-">AB- (เอบี ลบ)</option>
+                <option value="ไม่ทราบ">ไม่ทราบกรุ๊ปเลือด</option>
+              </select>
+            </div>
+          </div>
 
-        // Strict Firestore Paths (RULE 1: /artifacts/{appId}/public/data/{collectionName})
-        const tagsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'safety_tags');
-        const tagDocRef = (tagId) => doc(db, 'artifacts', appId, 'public', 'data', 'safety_tags', tagId);
-        const alertsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'safety_alerts');
-        const alertDocRef = (alertId) => doc(db, 'artifacts', appId, 'public', 'data', 'safety_alerts', alertId);
+          <div class="form-group">
+            <label>ชื่อ-นามสกุล ผู้พกพา <span class="req">*</span></label>
+            <input type="text" id="fName" placeholder="เช่น นายสมชาย ใจดี" required />
+          </div>
 
-        // ==========================================
-        // 2. APPLICATION STATE
-        // ==========================================
-        const state = {
-            user: null,
-            authReady: false,
-            explicitlyLoggedOut: false,
-            authMode: 'login', // 'login' | 'register'
-            currentView: 'dashboard', // 'dashboard' | 'scan'
-            dashboardTab: 'tags', // 'tags' | 'alerts'
-            allTags: [], // All tags fetched from Firestore (filtered in JS memory)
-            myTags: [],  // Tags belonging to current user
-            myAlerts: [], // Alerts belonging to current user
-            scannedTagId: null, // Currently viewed Tag ID in Public Scan View
-            searchQuery: '',
-            tagsLoaded: false,
-            seededUsers: new Set(),
-            unsubscribeTags: null,
-            unsubscribeAlerts: null,
-            tempImageBase64: '' // Used inside Create/Edit modal
-        };
+          <div class="form-group">
+            <label>โรคประจำตัว / ประวัติแพ้ยา</label>
+            <textarea id="fMed" rows="2" placeholder="เช่น ความดันโลหิตสูง, แพ้ยาเพนิซิลลิน (เว้นว่างได้)"></textarea>
+          </div>
 
-        // Category metadata configuration
-        const CATEGORY_CONFIG = {
-            person: {
-                label: 'คน',
-                emoji: '👤',
-                defaultEmoji: '👴',
-                themeBg: 'bg-blue-50',
-                themeBorder: 'border-blue-100',
-                themeBadge: 'bg-blue-100 text-blue-700',
-                subtitleLabel: 'ข้อมูลเบื้องต้น (เช่น อายุ / ลักษณะ)',
-                badgeFieldLabel: 'กรุ๊ปเลือด',
-                detailsLabel: 'โรคประจำตัว / การแพ้ยา',
-                extraLabel: 'ข้อความเพิ่มเติม / คำแนะนำผู้พบเห็น',
-                ownerLabel: 'ชื่อญาติ / ผู้ติดต่อฉุกเฉิน',
-                phoneLabel: 'เบอร์ญาติฉุกเฉิน'
-            },
-            pet: {
-                label: 'สัตว์เลี้ยง',
-                emoji: '🐾',
-                defaultEmoji: '🐕',
-                themeBg: 'bg-amber-50',
-                themeBorder: 'border-amber-100',
-                themeBadge: 'bg-amber-100 text-amber-800',
-                subtitleLabel: 'สายพันธุ์ / สี / เพศ',
-                badgeFieldLabel: 'สถานะวัคซีน / จุดเด่น',
-                detailsLabel: 'นิสัย / อาหารที่แพ้',
-                extraLabel: 'สินน้ำใจ (ถ้ามี)',
-                ownerLabel: 'ชื่อเจ้าของ',
-                phoneLabel: 'เบอร์เจ้าของ'
-            },
-            item: {
-                label: 'สิ่งของ',
-                emoji: '🎒',
-                defaultEmoji: '🎒',
-                themeBg: 'bg-emerald-50',
-                themeBorder: 'border-emerald-100',
-                themeBadge: 'bg-emerald-100 text-emerald-700',
-                subtitleLabel: 'ยี่ห้อ / รุ่น / สี',
-                badgeFieldLabel: 'ประเภทสิ่งของ',
-                detailsLabel: 'ข้อความฝากถึงผู้พบเห็น',
-                
+          <div class="grid-2">
+            <div class="form-group">
+              <label>ผู้ติดต่อฉุกเฉิน 1 <span class="req">*</span></label>
+              <input type="text" id="fC1" placeholder="เช่น สมหญิง (ภรรยา)" required />
+            </div>
+            <div class="form-group">
+              <label>เบอร์โทร 1 <span class="req">*</span></label>
+              <input type="tel" id="fP1" placeholder="0812345678" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>ผู้ติดต่อฉุกเฉิน 2 (ถ้ามี)</label>
+              <input type="text" id="fC2" placeholder="เช่น เอก (ลูกชาย)" />
+            </div>
+            <div class="form-group">
+              <label>เบอร์โทร 2</label>
+              <input type="tel" id="fP2" placeholder="0898765432" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>รหัส PIN 4 หลัก (ใช้ยืนยันเมื่อแก้ไขข้อมูล) <span class="req">*</span></label>
+            <input type="password" id="fPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="ตั้งตัวเลข 4 หลัก เช่น 1234" required />
+            <div class="hint">ข้อมูลทั้งหมดจะถูกเข้ารหัสในลิงก์ เพื่อเขียนลงพวงกุญแจ NFC</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">บันทึกและสร้างลิงก์ NFC</button>
+        </form>
+      </div>
+
+      <!-- Saved List -->
+      <div class="card">
+        <h2 class="card-title">รายการ Safety Tag ที่สร้างไว้</h2>
+        <div id="tagList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin:0 0 8px;">ยืนยันรหัส PIN เจ้าของบัตร</h3>
+      <p style="margin:0 0 12px; font-size:0.9rem; color:#475569;">กรอกรหัส PIN 4 หลักเพื่อเปิดแก้ไขข้อมูล</p>
+      <input type="password" id="pinVerifyInput" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:6px; margin-bottom:12px;" />
+      <div class="grid-2">
+        <button type="button" class="btn btn-outline" onclick="closePinModal()">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" onclick="verifyPin()">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'safety_tag_items_v2';
+    let activeEmergencyData = null;
+    let currentGpsMessage = '';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    // UTF-8 Safe Base64URL Encode & Decode
+    function encodePayload(obj) {
+      const clean = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          clean[k] = String(v).trim();
+        }
+      }
+      const json = JSON.stringify(clean);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodePayload(str) {
+      try {
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function buildTagUrl(item) {
+      const encoded = encodePayload(item);
+      return `${getBaseUrl()}?d=${encoded}`;
+    }
+
+    function getByteLength(str) {
+      return new TextEncoder().encode(str).length;
+    }
+
+    function getSavedTags() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedTags(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function renderTagList() {
+      const list = getSavedTags();
+      const container = document.getElementById('tagList');
+      if (!list.length) {
+        container.innerHTML = '<p style="color:#64748b; font-size:0.9rem; margin:0;">ยังไม่มีรายการที่บันทึกไว้ กรอกฟอร์มด้านบนหรือกด "โหลดข้อมูลตัวอย่าง" เพื่อเริ่มต้นครับ</p>';
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => {
+        const fullUrl = buildTagUrl(item);
+        const bytes = getByteLength(fullUrl);
+        const chipHint = bytes <= 137
+          ? `ขนาด ${bytes} Bytes (ใช้ได้กับ NTAG213 / 215 / 216)`
+          : `ขนาด ${bytes} Bytes (แนะนำชิป NTAG215 หรือ NTAG216)`;
+        const badgeClass = bytes <= 492 ? 'byte-ok' : 'byte-warn';
+
+        return `
+          <div class="tag-item">
+            <div class="tag-item-head">
+              <div>
+                <div style="font-weight:800; font-size:1.05rem;">${escapeHtml(item.n)}</div>
+                <div style="font-size:0.83rem; color:#475569;">รหัส: <strong>${escapeHtml(item.i)}</strong> • ติดต่อ: ${escapeHtml(item.p1)}</div>
+              </div>
+              <span class="tag-badge">${escapeHtml(item.b)}</span>
+            </div>
+            <div class="byte-pill ${badgeClass}">${chipHint}</div>
+            <div class="tag-btn-row">
+              <button type="button" class="btn btn-outline btn-sm" onclick="previewTag(${idx})">ดูตัวอย่างบัตร</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyTagUrl(${idx})">คัดลอกลิงก์ NFC</button>
+            </div>
+            <div class="tag-btn-sub">
+              <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="editTag(${idx})">แก้ไข</button>
+              <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" onclick="deleteTag(${idx})">ลบ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function saveTag(e) {
+      e.preventDefault();
+      const item = {
+        i: document.getElementById('fId').value.trim().toUpperCase(),
+        b: document.getElementById('fBlood').value,
+        n: document.getElementById('fName').value.trim(),
+        m: document.getElementById('fMed').value.trim(),
+        c1: document.getElementById('fC1').value.trim(),
+        p1: document.getElementById('fP1').value.trim(),
+        c2: document.getElementById('fC2').value.trim(),
+        p2: document.getElementById('fP2').value.trim(),
+        u: document.getElementById('fPin').value.trim()
+      };
+
+      const list = getSavedTags();
+      const existIdx = list.findIndex(x => x.i === item.i);
+      if (existIdx >= 0) {
+        list[existIdx] = item;
+      } else {
+        list.unshift(item);
+      }
+      setSavedTags(list);
+      renderTagList();
+      showToast('บันทึกข้อมูลและสร้างลิงก์ NFC เรียบร้อย');
+    }
+
+    function loadDemo() {
+      document.getElementById('fId').value = 'TAG-01';
+      document.getElementById('fBlood').value = 'O+';
+      document.getElementById('fName').value = 'นายสมชาย ใจดี (คุณตาสมชาย)';
+      document.getElementById('fMed').value = 'ความดันโลหิตสูง, แพ้ยาเพนิซิลลิน';
+      document.getElementById('fC1').value = 'สมหญิง (ลูกสาว)';
+      document.getElementById('fP1').value = '0812345678';
+      document.getElementById('fC2').value = 'เอก (ลูกชาย)';
+      document.getElementById('fP2').value = '0898765432';
+      document.getElementById('fPin').value = '1234';
+      showToast('โหลดข้อมูลตัวอย่างแล้ว (PIN: 1234) กดบันทึกได้เลย');
+    }
+
+    function fillForm(item) {
+      document.getElementById('fId').value = item.i || '';
+      document.getElementById('fBlood').value = item.b || 'O+';
+      document.getElementById('fName').value = item.n || '';
+      document.getElementById('fMed').value = item.m || '';
+      document.getElementById('fC1').value = item.c1 || '';
+      document.getElementById('fP1').value = item.p1 || '';
+      document.getElementById('fC2').value = item.c2 || '';
+      document.getElementById('fP2').value = item.p2 || '';
+      document.getElementById('fPin').value = item.u || '';
+    }
+
+    function editTag(idx) {
+      const list = getSavedTags();
+      if (!list[idx]) return;
+      fillForm(list[idx]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('ดึงข้อมูลขึ้นฟอร์มด้านบนแล้ว แก้ไขแล้วกดบันทึกได้เลย');
+    }
+
+    function deleteTag(idx) {
+      const list = getSavedTags();
+      list.splice(idx, 1);
+      setSavedTags(list);
+      renderTagList();
+      showToast('ลบรายการเรียบร้อย');
+    }
+
+    function previewTag(idx) {
+      const list = getSavedTags();
+      if (!list[idx]) return;
+      window.location.href = buildTagUrl(list[idx]);
+    }
+
+    function copyTagUrl(idx) {
+      const list = getSavedTags();
+      if (!list[idx]) return;
+      const url = buildTagUrl(list[idx]);
+      copyText(url, 'คัดลอกลิงก์ NFC แล้ว นำไปวางในแอป NFC Tools ได้เลย');
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg);
+    }
+
+    function toggleImportBox() {
+      document.getElementById('importBox').classList.toggle('hidden');
+    }
+
+    function importFromUrl() {
+      const raw = document.getElementById('importUrlInput').value.trim();
+      try {
+        const u = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
+        const d = u.searchParams.get('d');
+        const decoded = d ? decodePayload(d) : null;
+        if (!decoded) {
+          showToast('ไม่พบข้อมูลในลิงก์นี้ กรุณาตรวจสอบลิงก์อีกครั้ง');
+          return;
+        }
+        fillForm(decoded);
+        document.getElementById('importBox').classList.add('hidden');
+        showToast('นำเข้าข้อมูลสำเร็จ แก้ไขแล้วกดบันทึกเพื่อรับลิงก์ใหม่');
+      } catch (e) {
+        showToast('รูปแบบลิงก์ไม่ถูกต้อง');
+      }
+    }
+
+    // Emergency Mode Rendering
+    function showEmergencyMode(data) {
+      activeEmergencyData = data;
+      document.getElementById('managerView').classList.add('hidden');
+      document.getElementById('emergencyView').classList.remove('hidden');
+
+      document.getElementById('emTagId').textContent = data.i || 'SAFETY-TAG';
+      document.getElementById('emName').textContent = data.n || '-';
+      document.getElementById('emBlood').textContent = data.b || '-';
+      document.getElementById('emMed').textContent = data.m ? data.m : 'ไม่มีข้อมูลโรคประจำตัว / ไม่แพ้ยา';
+
+      const cleanP1 = (data.p1 || '').replace(/[^0-9+]/g, '');
+      document.getElementById('emContact1Label').textContent = data.c1 || 'ผู้ติดต่อฉุกเฉิน 1';
+      document.getElementById('emPhone1Text').textContent = data.p1 || '-';
+      document.getElementById('emCall1').href = `tel:${cleanP1}`;
+
+      if (data.p2) {
+        const cleanP2 = data.p2.replace(/[^0-9+]/g, '');
+        document.getElementById('emContact2Label').textContent = data.c2 || 'ผู้ติดต่อฉุกเฉิน 2';
+        document.getElementById('emPhone2Text').textContent = data.p2;
+        document.getElementById('emCall2').href = `tel:${cleanP2}`;
+        document.getElementById('emCall2').classList.remove('hidden');
+      }
+    }
+
+    function getLocation() {
+      if (!navigator.geolocation) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับการดึงพิกัด GPS');
+        return;
+      }
+      const btn = document.getElementById('btnGetGps');
+      btn.textContent = 'กำลังค้นหาตำแหน่ง GPS...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          btn.textContent = 'อัปเดตพิกัด GPS อีกครั้ง';
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
+          const person = activeEmergencyData ? activeEmergencyData.n : 'ผู้พกพาบัตรฉุกเฉิน';
+          currentGpsMessage = `แจ้งเหตุฉุกเฉิน! พบพวงกุญแจ Safety Tag ของ ${person} ตำแหน่งปัจจุบัน: ${mapUrl}`;
+
+          document.getElementById('gpsText').textContent = currentGpsMessage;
+          document.getElementById('btnShareLine').href = `https://line.me/R/msg/text/?${encodeURIComponent(currentGpsMessage)}`;
+          const smsTarget = activeEmergencyData && activeEmergencyData.p1 ? activeEmergencyData.p1.replace(/[^0-9+]/g, '') : '';
+          document.getElementById('btnShareSms').href = `sms:${smsTarget}?body=${encodeURIComponent(currentGpsMessage)}`;
+          document.getElementById('gpsBox').classList.remove('hidden');
+        },
+        () => {
+          btn.textContent = 'ดึงพิกัด GPS ปัจจุบัน';
+          showToast('ไม่สามารถดึงพิกัดได้ กรุณาเปิด GPS/Location ของมือถือ');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function copyGpsText() {
+      if (currentGpsMessage) {
+        copyText(currentGpsMessage, 'คัดลอกข้อความและพิกัดแผนที่เรียบร้อย');
+      }
+    }
+
+    function openPinModal() {
+      document.getElementById('pinVerifyInput').value = '';
+      document.getElementById('pinModal').style.display = 'flex';
+      document.getElementById('pinVerifyInput').focus();
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').style.display = 'none';
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById('pinVerifyInput').value.trim();
+      const expected = activeEmergencyData && activeEmergencyData.u ? String(activeEmergencyData.u) : '1234';
+      if (entered === expected) {
+        closePinModal();
+        document.getElementById('emergencyView').classList.add('hidden');
+        document.getElementById('managerView').classList.remove('hidden');
+        fillForm(activeEmergencyData);
+        renderTagList();
+        showToast('ยืนยัน PIN ถูกต้อง แก้ไขข้อมูลแล้วกดบันทึกเพื่อรับลิงก์ใหม่');
+      } else {
+        showToast('รหัส PIN ไม่ถูกต้อง');
+      }
+    }
+
+    function goManager() {
+      window.location.href = getBaseUrl();
+    }
+
+    // Init routing
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const d = params.get('d');
+      if (d) {
+        const decoded = decodePayload(d);
+        if (decoded && decoded.n) {
+          showEmergencyMode(decoded);
+          return;
+        }
+      }
+      renderTagList();
+    })();
+  </script>
+</body>
+</html>
